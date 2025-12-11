@@ -1,0 +1,17 @@
+# Ignore huge data and model files
+data/
+models/
+*.h5
+*.pt
+*.pth
+*.pkl
+
+# Ignore Python cache and environments
+__pycache__/
+venv/
+.env
+
+# Ignore frontend dependencies
+node_modules/
+dist/
+.next/

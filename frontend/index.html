@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Satellite AI Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+  background: #000; /* black background */
+  color: #e0e0e0;   /* light gray text */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header / App Bar */
+.app-bar {
+  background: linear-gradient(90deg, #00e0ff, #6750A4); /* neon cyan to purple */
+  color: #fff;
+  padding: 1.2rem;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 12px rgba(0, 224, 255, 0.5);
+}
+
+/* Content Grid */
+.content {
+  flex: 1;
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+/* Cards */
+.card {
+  background: #111; /* dark gray card */
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 3px 12px rgba(0, 224, 255, 0.15);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0, 224, 255, 0.4);
+}
+.card.wide { grid-column: span 2; }
+
+/* Fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  margin-bottom: .8rem;
+}
+.field label {
+  font-size: .9rem;
+  color: #bbb;
+}
+.field input {
+  padding: .65rem .8rem;
+  border-radius: 12px;
+  border: 1px solid #333;
+  background: #1c1c1c;
+  color: #fff;
+  transition: border .2s, box-shadow .2s;
+}
+.field input:focus {
+  border: 1px solid #00e0ff;
+  box-shadow: 0 0 8px rgba(0,224,255,0.5);
+  outline: none;
+}
+
+/* Buttons */
+.md-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .75rem 1.25rem;
+  border-radius: 24px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 1rem;
+  transition: background .3s, transform .2s, box-shadow .2s;
+  background: #00e0ff; /* neon cyan */
+  color: #000;
+  box-shadow: 0 3px 6px rgba(0,224,255,0.4);
+}
+.md-button:hover {
+  background: #00b8d9; /* darker cyan */
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0,224,255,0.6);
+}
+.md-button:active { transform: scale(0.97); }
+.md-button:disabled {
+  background: #444;
+  color: #777;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Filled Button (match neon theme) */
+.md-filled {
+  background: #00e0ff;
+  color: #000;
+}
+.md-filled:hover {
+  background: #00b8d9;
+}
+
+/* Logs */
+.log-output {
+  background: #111;
+  padding: 1rem;
+  border-radius: 12px;
+  height: 240px;
+  overflow: auto;
+  font-family: monospace;
+  color: #00e0ff; /* neon text */
+  box-shadow: inset 0 0 8px rgba(0,224,255,0.3);
+}
+
+/* Footer */
+.footer {
+  background: #1a1a1a;
+  padding: 1rem;
+  text-align: center;
+  font-size: .9rem;
+  border-top: 1px solid #333;
+  color: #888;
+}
+
+
+
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <h1>🛰️ Orbitaid Dashboard</h1>
+  </header>
+
+  <main class="content">
+    <section class="card">
+      <h2>📊 Train Model</h2>
+      <div class="field">
+        <label>Train CSV Path</label>
+        <input id="trainPath" type="text" value="data/train.csv"/>
+      </div>
+      <div class="field">
+        <label>Label Column (optional)</label>
+        <input id="labelColumn" type="text" placeholder="e.g., collision"/>
+      </div>
+      <div class="field">
+        <label>Threshold (km) if no label</label>
+        <input id="thresholdKm" type="number" value="50"/>
+      </div>
+      <button id="trainBtn" class="md-button md-filled">Train</button>
+    </section>
+
+    <section class="card">
+      <h2>🔍 Predict</h2>
+      <div class="field">
+        <label>Test CSV Path</label>
+        <input id="testPath" type="text" value="data/test.csv"/>
+      </div>
+      <div class="field">
+        <label>Label Column (optional)</label>
+        <input id="testLabelColumn" type="text" placeholder="e.g., collision"/>
+      </div>
+      <div class="field">
+        <label>Threshold (km) if no label</label>
+        <input id="testThresholdKm" type="number" value="50"/>
+      </div>
+      <button id="predictBtn" class="md-button">Run Prediction</button>
+    </section>
+
+    <section class="card wide">
+      <h2>📜 Logs</h2>
+      <div id="logOutput" class="log-output"><p>System ready…</p></div>
+      <button id="refreshBtn" class="md-button">🔄 Refresh Data</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Orbitaid © 2025 By Rahul A N</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
